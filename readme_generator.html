@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>README Forge</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg2: #f7f7f8;
+    --bg3: #f0f0f2;
+    --border: rgba(0,0,0,0.10);
+    --border2: rgba(0,0,0,0.18);
+    --text: #111111;
+    --text2: #555560;
+    --text3: #999aaa;
+    --accent: #6C63FF;
+    --accent-dim: #EEEDFE;
+    --accent-dark: #4B44CC;
+    --green: #1a9e75;
+    --red: #d84040;
+    --mono: 'Courier New', 'Menlo', monospace;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #18181b;
+      --bg2: #232328;
+      --bg3: #2c2c33;
+      --border: rgba(255,255,255,0.10);
+      --border2: rgba(255,255,255,0.18);
+      --text: #f0f0f2;
+      --text2: #aaaabc;
+      --text3: #666680;
+      --accent-dim: #26215C;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg3);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 16px 48px;
+  }
+
+  .app-header {
+    width: 100%; max-width: 1100px;
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 20px;
+  }
+  .app-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: var(--accent); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .app-title { font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
+  .app-sub { font-size: 13px; color: var(--text2); margin-top: 2px; }
+  .powered-badge {
+    margin-left: auto;
+    font-size: 11px; color: var(--text3);
+    background: var(--bg2); border: 0.5px solid var(--border);
+    padding: 4px 10px; border-radius: 20px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .powered-badge span { color: var(--accent); font-weight: 600; }
+
+  .app-card {
+    width: 100%; max-width: 1100px;
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 24px rgba(0,0,0,0.07);
+  }
+
+  .app-body { display: flex; min-height: 620px; }
+
+  .left-panel {
+    width: 380px; flex-shrink: 0;
+    border-right: 0.5px solid var(--border);
+    display: flex; flex-direction: column;
+    background: var(--bg2);
+  }
+
+  .panel-label {
+    font-size: 10px; font-weight: 600; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--text3);
+    padding: 14px 16px 8px;
+  }
+
+  .form-area {
+    flex: 1; overflow-y: auto;
+    padding: 0 16px 16px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+
+  .field label {
+    display: block; font-size: 11.5px; font-weight: 500;
+    color: var(--text2); margin-bottom: 5px;
+  }
+  .field input, .field textarea, .field select {
+    width: 100%; font-size: 13px; padding: 8px 11px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    background: var(--bg); color: var(--text);
+    font-family: inherit; resize: vertical;
+    transition: border-color .15s; outline: none;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(108,99,255,0.12);
+  }
+  .field textarea { min-height: 64px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font-size: 11.5px; padding: 4px 11px; border-radius: 20px;
+    border: 0.5px solid var(--border2); cursor: pointer;
+    background: var(--bg); color: var(--text2);
+    transition: all .15s; user-select: none;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .gen-btn {
+    margin: 14px 16px;
+    padding: 11px; width: calc(100% - 32px);
+    background: var(--accent); color: #fff;
+    border: none; border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 600;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: background .2s, opacity .2s;
+    letter-spacing: -.01em;
+  }
+  .gen-btn:hover { background: var(--accent-dark); }
+  .gen-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  .right-panel { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+  .tab-bar {
+    display: flex; border-bottom: 0.5px solid var(--border);
+    padding: 0 16px; background: var(--bg2); gap: 4px;
+  }
+  .tab {
+    font-size: 12.5px; font-weight: 500;
+    padding: 10px 14px; cursor: pointer;
+    border-bottom: 2px solid transparent;
+    color: var(--text2); transition: all .15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .tab.on { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .output-area { flex: 1; overflow-y: auto; padding: 20px; }
+
+  .placeholder {
+    height: 100%; min-height: 300px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 12px; color: var(--text3); text-align: center; padding: 2rem;
+  }
+  .placeholder svg { width: 48px; height: 48px; opacity: .35; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .placeholder p { font-size: 13px; line-height: 1.7; max-width: 280px; }
+
+  .raw-block {
+    font-family: var(--mono); font-size: 12px;
+    white-space: pre-wrap; word-break: break-word;
+    color: var(--text); line-height: 1.75;
+    background: var(--bg2); border-radius: var(--radius-sm);
+    padding: 16px; border: 0.5px solid var(--border);
+  }
+
+  .md-preview { font-size: 14px; line-height: 1.8; color: var(--text); }
+  .md-preview h1 { font-size: 24px; font-weight: 700; margin-bottom: .6rem; letter-spacing: -.02em; }
+  .md-preview h2 { font-size: 17px; font-weight: 600; margin: 1.4rem 0 .5rem; padding-bottom: 5px; border-bottom: 0.5px solid var(--border); }
+  .md-preview h3 { font-size: 14.5px; font-weight: 600; margin: 1rem 0 .3rem; }
+  .md-preview p { margin-bottom: .7rem; }
+  .md-preview code { font-family: var(--mono); font-size: 12px; background: var(--bg2); border: 0.5px solid var(--border); padding: 2px 5px; border-radius: 4px; }
+  .md-preview pre { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; overflow-x: auto; margin: .8rem 0; }
+  .md-preview pre code { background: none; border: none; padding: 0; font-size: 12.5px; }
+  .md-preview ul, .md-preview ol { padding-left: 1.5rem; margin-bottom: .7rem; }
+  .md-preview li { margin-bottom: 4px; }
+  .md-preview a { color: var(--accent); text-decoration: none; }
+  .md-preview a:hover { text-decoration: underline; }
+  .md-preview img { max-height: 22px; vertical-align: middle; margin: 0 2px; }
+  .md-preview blockquote { border-left: 3px solid var(--accent); padding-left: 14px; color: var(--text2); margin: .8rem 0; font-style: italic; }
+  .md-preview table { width: 100%; border-collapse: collapse; margin: .8rem 0; font-size: 13px; }
+  .md-preview th { background: var(--bg2); font-weight: 600; }
+  .md-preview th, .md-preview td { border: 0.5px solid var(--border); padding: 6px 12px; text-align: left; }
+  .md-preview hr { border: none; border-top: 0.5px solid var(--border); margin: 1.2rem 0; }
+  .md-preview strong { font-weight: 600; }
+  .md-preview em { font-style: italic; }
+  .md-preview center, .md-preview [align="center"] { text-align: center; }
+
+  .bottom-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px; border-top: 0.5px solid var(--border);
+    background: var(--bg2); gap: 8px; flex-wrap: wrap;
+  }
+  .bottom-bar.hidden { display: none; }
+  .stat { font-size: 11.5px; color: var(--text3); }
+
+  .btn-row { display: flex; gap: 8px; }
+  .action-btn {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12.5px; padding: 7px 14px;
+    background: var(--bg); border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm); cursor: pointer; color: var(--text);
+    transition: all .15s; font-family: inherit;
+  }
+  .action-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+  .action-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner { animation: spin .8s linear infinite; display: inline-block; }
+
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #26215C; color: #fff; font-size: 12.5px;
+    padding: 9px 20px; border-radius: 24px;
+    opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 999;
+    white-space: nowrap;
+  }
+  #toast.show { opacity: 1; }
+
+  .error-msg {
+    background: #fff0f0; border: 0.5px solid #f5c0c0;
+    color: var(--red); border-radius: var(--radius-sm);
+    padding: 12px 14px; font-size: 13px; line-height: 1.6;
+  }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 10px; }
+
+  @media (max-width: 700px) {
+    .app-body { flex-direction: column; }
+    .left-panel { width: 100%; border-right: none; border-bottom: 0.5px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="app-icon">📄</div>
+  <div>
+    <div class="app-title">README Forge</div>
+    <div class="app-sub">Paste your project info → get a polished, badge-rich README</div>
+  </div>
+  <div class="powered-badge">⚡ Powered by <span>Groq</span> · llama-3.3-70b</div>
+</div>
+
+<div class="app-card">
+  <div class="app-body">
+
+    <!-- LEFT: FORM -->
+    <div class="left-panel">
+      <div class="panel-label">Project Details</div>
+      <div class="form-area">
+
+        <div class="field">
+          <label>Project name *</label>
+          <input type="text" id="f-name" placeholder="e.g. SnapQuery" />
+        </div>
+
+        <div class="field">
+          <label>One-line description *</label>
+          <input type="text" id="f-desc" placeholder="What does it do?" />
+        </div>
+
+        <div class="field">
+          <label>Tech stack / languages</label>
+          <input type="text" id="f-tech" placeholder="e.g. Python, FastAPI, PostgreSQL" />
+        </div>
+
+        <div class="field">
+          <label>Key features (comma-separated)</label>
+          <textarea id="f-features" placeholder="e.g. real-time sync, REST API, OAuth2 auth"></textarea>
+        </div>
+
+        <div class="field">
+          <label>Install / usage snippet (optional)</label>
+          <textarea id="f-usage" placeholder="npm install snapquery&#10;snapquery run --port 3000"></textarea>
+        </div>
+
+        <div class="field">
+          <label>GitHub username / repo (optional)</label>
+          <input type="text" id="f-repo" placeholder="username/repo-name" />
+        </div>
+
+        <div class="field">
+          <label>License</label>
+          <select id="f-license">
+            <option>MIT</option>
+            <option>Apache 2.0</option>
+            <option>GPL-3.0</option>
+            <option>BSD-2-Clause</option>
+            <option>ISC</option>
+            <option>Unlicensed</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Sections to include</label>
+          <div class="chips" id="section-chips">
+            <span class="chip on" data-v="badges">Badges</span>
+            <span class="chip on" data-v="features">Features</span>
+            <span class="chip on" data-v="install">Installation</span>
+            <span class="chip on" data-v="usage">Usage</span>
+            <span class="chip on" data-v="contributing">Contributing</span>
+            <span class="chip on" data-v="license">License</span>
+            <span class="chip" data-v="demo">Demo</span>
+            <span class="chip" data-v="roadmap">Roadmap</span>
+            <span class="chip" data-v="faq">FAQ</span>
+            <span class="chip" data-v="authors">Authors</span>
+            <span class="chip" data-v="changelog">Changelog</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Tone / vibe</label>
+          <div class="chips" id="tone-chips">
+            <span class="chip on" data-t="professional">Professional</span>
+            <span class="chip" data-t="fun">Fun & casual</span>
+            <span class="chip" data-t="minimal">Minimal</span>
+          </div>
+        </div>
+
+      </div>
+      <button class="gen-btn" id="gen-btn" onclick="generate()">
+        ✨ Generate README
+      </button>
+    </div>
+
+    <!-- RIGHT: OUTPUT -->
+    <div class="right-panel">
+      <div class="tab-bar">
+        <div class="tab on" id="tab-preview" onclick="switchTab('preview')">
+          <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          Preview
+        </div>
+        <div class="tab" id="tab-raw" onclick="switchTab('raw')">
+          <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          Raw markdown
+        </div>
+      </div>
+
+      <div class="output-area" id="output-area">
+        <div class="placeholder" id="placeholder">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          <p>Fill in your project details on the left, then hit <strong>Generate README</strong>.</p>
+        </div>
+      </div>
+
+      <div class="bottom-bar hidden" id="bottom-bar">
+        <span class="stat" id="stat"></span>
+        <div class="btn-row">
+          <button class="action-btn" onclick="copyMd()">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy markdown
+          </button>
+          <button class="action-btn" onclick="downloadMd()">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download .md
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const GROQ_API_KEY = 'YOUR_GROQ_API_KEY_HERE';
+  const GROQ_MODEL   = 'llama-3.3-70b-versatile';
+
+  let currentTab = 'preview';
+  let generatedMd = '';
+  let tone = 'professional';
+
+  document.querySelectorAll('[data-v]').forEach(c => {
+    c.addEventListener('click', () => c.classList.toggle('on'));
+  });
+  document.querySelectorAll('[data-t]').forEach(c => {
+    c.addEventListener('click', () => {
+      document.querySelectorAll('[data-t]').forEach(x => x.classList.remove('on'));
+      c.classList.add('on');
+      tone = c.dataset.t;
+    });
+  });
+
+  function switchTab(t) {
+    currentTab = t;
+    document.getElementById('tab-preview').classList.toggle('on', t === 'preview');
+    document.getElementById('tab-raw').classList.toggle('on', t === 'raw');
+    if (generatedMd) renderOutput(generatedMd);
+  }
+
+  function renderOutput(md) {
+    const area = document.getElementById('output-area');
+    if (currentTab === 'raw') {
+      area.innerHTML = '<div class="raw-block">' + escHtml(md) + '</div>';
+    } else {
+      area.innerHTML = '<div class="md-preview">' + parseMd(md) + '</div>';
+    }
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function parseMd(md) {
+    // Step 1: extract and protect fenced code blocks
+    const codeBlocks = [];
+    let s = md.replace(/```([\w]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+      const idx = codeBlocks.length;
+      codeBlocks.push(`<pre><code class="language-${lang}">${escHtml(code.trim())}</code></pre>`);
+      return `%%CODE_BLOCK_${idx}%%`;
+    });
+
+    // Step 2: extract and protect inline code
+    const inlineCodes = [];
+    s = s.replace(/`([^`\n]+)`/g, (_, code) => {
+      const idx = inlineCodes.length;
+      inlineCodes.push(`<code>${escHtml(code)}</code>`);
+      return `%%INLINE_CODE_${idx}%%`;
+    });
+
+    // Step 3: protect safe HTML tags from escaping
+    // Pull out raw HTML lines/blocks before escaping
+    const htmlBlocks = [];
+    s = s.replace(/(<(?:p|div|center|a|img|br|hr)[^>]*>[\s\S]*?<\/(?:p|div|center|a)>|<(?:p|div|center|a|img|br|hr)[^>]*\/?>)/g, (match) => {
+      const idx = htmlBlocks.length;
+      htmlBlocks.push(match);
+      return `%%HTML_BLOCK_${idx}%%`;
+    });
+
+    // Step 4: now safe to escape remaining text
+    s = s
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      // markdown images
+      .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, src) => {
+        if (/shields\.io|badge|forthebadge/.test(src)) {
+          return `<img src="${src}" alt="${escHtml(alt)}" style="max-height:22px;vertical-align:middle;margin:0 2px;" onerror="this.style.display='none'">`;
+        }
+        return `<em>[img: ${escHtml(alt)}]</em>`;
+      })
+      // markdown links
+      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, txt, href) => {
+        return `<a href="${href}" target="_blank">${txt}</a>`;
+      })
+      // headings
+      .replace(/^#{6} (.+)$/gm,'<h3>$1</h3>')
+      .replace(/^#{5} (.+)$/gm,'<h3>$1</h3>')
+      .replace(/^#{4} (.+)$/gm,'<h3>$1</h3>')
+      .replace(/^#{3} (.+)$/gm,'<h3>$1</h3>')
+      .replace(/^#{2} (.+)$/gm,'<h2>$1</h2>')
+      .replace(/^# (.+)$/gm,'<h1>$1</h1>')
+      // bold + italic
+      .replace(/\*\*\*([^*]+)\*\*\*/g,'<strong><em>$1</em></strong>')
+      .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+      .replace(/\*([^*\n]+)\*/g,'<em>$1</em>')
+      // hr
+      .replace(/^---+$/gm,'<hr>')
+      // blockquote
+      .replace(/^&gt; (.+)$/gm,'<blockquote>$1</blockquote>')
+      // lists
+      .replace(/^[ \t]*[-*+] (.+)$/gm,'<li>$1</li>')
+      .replace(/^\d+\. (.+)$/gm,'<li>$1</li>');
+
+    // wrap consecutive list items
+    s = s.replace(/(<li>[\s\S]*?<\/li>\n?)+/g, m => `<ul>${m}</ul>`);
+
+    // paragraph wrap plain lines
+    s = s.split('\n').map(line => {
+      const t = line.trim();
+      if (!t) return '';
+      if (/^<(h[1-6]|ul|ol|li|pre|blockquote|hr|div|img|p|%%|center|a )/.test(t)) return t;
+      if (/^%%(HTML|CODE|INLINE)_/.test(t)) return t;
+      return '<p>' + t + '</p>';
+    }).join('\n');
+
+    // Step 5: restore protected blocks
+    htmlBlocks.forEach((block, i) => { s = s.replace(`%%HTML_BLOCK_${i}%%`, block); });
+    codeBlocks.forEach((block, i) => { s = s.replace(`%%CODE_BLOCK_${i}%%`, block); });
+    inlineCodes.forEach((block, i) => { s = s.replace(`%%INLINE_CODE_${i}%%`, block); });
+
+    return s;
+  }
+
+  async function generate() {
+    const name     = document.getElementById('f-name').value.trim();
+    const desc     = document.getElementById('f-desc').value.trim();
+    const tech     = document.getElementById('f-tech').value.trim();
+    const features = document.getElementById('f-features').value.trim();
+    const usage    = document.getElementById('f-usage').value.trim();
+    const repo     = document.getElementById('f-repo').value.trim();
+    const license  = document.getElementById('f-license').value;
+    const sections = [...document.querySelectorAll('[data-v].on')].map(c => c.dataset.v);
+
+    if (!name || !desc) { showToast('⚠️ Project name and description are required.'); return; }
+
+    const btn = document.getElementById('gen-btn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Generating…';
+    document.getElementById('output-area').innerHTML = `
+      <div class="placeholder">
+        <svg viewBox="0 0 24 24" class="spinner" style="width:36px;height:36px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round"><circle cx="12" cy="12" r="10" stroke-dasharray="40" stroke-dashoffset="10"/></svg>
+        <p>Groq is crafting your README at lightning speed…</p>
+      </div>`;
+    document.getElementById('bottom-bar').classList.add('hidden');
+
+    const repoSlug = repo || name.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'');
+    const repoUser = repo ? repo.split('/')[0] : 'yourusername';
+    const repoName = repo ? (repo.split('/')[1] || repoSlug) : repoSlug;
+
+    const prompt = `You are an expert open-source README writer. Generate a beautiful, complete, production-quality README.md.
+
+Project Name: ${name}
+Description: ${desc}
+Tech Stack: ${tech || 'not specified'}
+Key Features: ${features || 'not specified'}
+Install/Usage: ${usage || 'not specified'}
+GitHub: ${repoUser}/${repoName}
+License: ${license}
+Sections: ${sections.join(', ')}
+Tone: ${tone}
+
+Rules:
+- Open with centered HTML: <p align="center"> containing the title as a large emoji + h1, a short tagline, then a badge row
+- Badges: use real shields.io URLs for license, version (v1.0.0), stars, forks — USERNAME="${repoUser}" REPO="${repoName}"
+- Use tasteful emojis as section headers: ✨ Features, 🚀 Getting Started, 📦 Installation, 🛠️ Usage, 🤝 Contributing, 📄 License, 🗺️ Roadmap (if requested), etc.
+- Built With section: show tech as shields.io badge images
+- All code blocks must have language identifiers (bash, python, js, etc.)
+- If usage snippet provided, use it verbatim inside a code block
+- Contributing section: warm, welcoming, with short "how to contribute" steps
+- End with: <p align="center">Made with ❤️ by <a href="https://github.com/${repoUser}">${repoUser}</a></p>
+- Output ONLY raw markdown — no explanation, no preamble, no wrapping code fences`;
+
+    try {
+      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${GROQ_API_KEY}`
+        },
+        body: JSON.stringify({
+          model: GROQ_MODEL,
+          max_tokens: 2048,
+          temperature: 0.7,
+          messages: [
+            { role: 'system', content: 'You are an expert open-source README writer. Output only raw markdown.' },
+            { role: 'user', content: prompt }
+          ]
+        })
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err?.error?.message || `HTTP ${res.status}`);
+      }
+
+      const data = await res.json();
+      generatedMd = data?.choices?.[0]?.message?.content?.trim() || '';
+
+      if (!generatedMd) throw new Error('Empty response from Groq API.');
+
+      renderOutput(generatedMd);
+      document.getElementById('bottom-bar').classList.remove('hidden');
+      document.getElementById('stat').textContent =
+        `${generatedMd.length.toLocaleString()} chars · ${generatedMd.split('\n').length} lines`;
+
+    } catch (err) {
+      document.getElementById('output-area').innerHTML =
+        `<div class="error-msg"><strong>Error:</strong> ${escHtml(err.message)}<br><br>
+        Check that your Groq API key is valid and has available credits at
+        <a href="https://console.groq.com" target="_blank">console.groq.com</a></div>`;
+    }
+
+    btn.disabled = false;
+    btn.textContent = '✨ Regenerate';
+  }
+
+  function copyMd() {
+    if (!generatedMd) return;
+    navigator.clipboard.writeText(generatedMd)
+      .then(() => showToast('✅ Copied to clipboard!'))
+      .catch(() => showToast('❌ Copy failed — use the Raw tab and select all.'));
+  }
+
+  function downloadMd() {
+    if (!generatedMd) return;
+    const slug = (document.getElementById('f-name').value.trim() || 'project')
+      .toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'');
+    const blob = new Blob([generatedMd], { type: 'text/markdown' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${slug}-README.md`;
+    a.click();
+    showToast('⬇️ Downloading README.md…');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+</script>
+</body>
+</html>
